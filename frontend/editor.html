@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor Queue — Amasan</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body data-dashboard-page="true">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-mark"><i class="fas fa-feather-pointed"></i></span>
+                Ama<span class="accent-dot">san.</span>
+            </a>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline btn-sm">Log In</a>
+                </div>
+                <button class="mobile-toggle" type="button" aria-label="Open menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container dashboard-main">
+        <!-- Unified Dashboard Tabs -->
+        <div class="dashboard-tabs">
+            <nav class="dashboard-tab-list" aria-label="Dashboard sections">
+                <a href="dashboard.html" class="dashboard-tab"><i class="fas fa-pen-nib"></i> Write Article</a>
+                <a href="forum.html" class="dashboard-tab"><i class="fas fa-comments"></i> Forum</a>
+                <a href="editor.html" class="dashboard-tab active"><i class="fas fa-shield-halved"></i> Editor Queue</a>
+                <a href="earnings.html" class="dashboard-tab" data-admin-only style="display: none;"><i class="fas fa-vault"></i> Admin Finance</a>
+            </nav>
+            <span class="dashboard-role-chip" id="dashboardRoleChip"><i class="fas fa-eye"></i> Preview Mode</span>
+        </div>
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Editor Review Queue</h1>
+                <p>Preview submitted stories and maintain Amasan's publishing bar.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                <span class="badge badge-pending" id="pendingCountBadge">0 Pending</span>
+                <span class="badge badge-accent"><i class="fas fa-shield-halved"></i> Editor Mode</span>
+                <button class="btn btn-outline btn-sm" type="button" id="refreshQueueBtn">
+                    <i class="fas fa-rotate-right"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="table-container fade-up">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Article Title</th>
+                            <th>Author</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                            <th style="width: 260px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingArticlesList">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted" style="padding: 3rem;">
+                                <i class="fas fa-spinner fa-spin fa-2x"></i>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Article Preview Modal -->
+    <div class="modal-backdrop" id="previewModal" aria-hidden="true">
+        <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+            <div class="modal-header">
+                <div>
+                    <span class="badge badge-pending" style="margin-bottom: 0.6rem;">Pending Review</span>
+                    <h3 id="previewTitle" style="font-family: var(--font-article); font-size: 1.55rem;">Article Preview</h3>
+                    <div id="previewMeta" class="text-muted" style="font-size: 0.85rem; margin-top: 0.35rem;"></div>
+                </div>
+                <button class="modal-close" type="button" id="closePreviewBtn" aria-label="Close preview">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="previewBody" class="article-body" style="font-size: 1rem; line-height: 1.7; padding: 1rem 0;"></div>
+            <div class="modal-footer" id="previewFooter"></div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/editor.js"></script>
+</body>
+</html>

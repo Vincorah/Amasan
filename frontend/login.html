@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In — Amasan</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-mark"><i class="fas fa-feather-pointed"></i></span>
+                Ama<span class="accent-dot">san.</span>
+            </a>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+                <a href="index.html" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> <span class="hide-xs">Back to Home</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="auth-shell">
+        <!-- Left Brand Showcase -->
+        <aside class="auth-showcase">
+            <div>
+                <div class="badge badge-accent" style="margin-bottom: 1.5rem;">
+                    <i class="fas fa-feather-pointed"></i> Independent Publishing
+                </div>
+                <h1>Write boldly. Read thoughtfully.</h1>
+                <p>Sign in to continue drafting your next story, share images, and join the community discussion forum.</p>
+
+                <div class="auth-perks">
+                    <div class="auth-perk">
+                        <div class="auth-perk-icon"><i class="fas fa-pen-nib"></i></div>
+                        <div>
+                            <strong>Distraction-Free Studio</strong>
+                            <span>Rich-text editing with cover &amp; inline image uploads.</span>
+                        </div>
+                    </div>
+                    <div class="auth-perk">
+                        <div class="auth-perk-icon"><i class="fas fa-shield-halved"></i></div>
+                        <div>
+                            <strong>Quality-First Review</strong>
+                            <span>Every published story passes human editorial review.</span>
+                        </div>
+                    </div>
+                    <div class="auth-perk">
+                        <div class="auth-perk-icon"><i class="fas fa-comments"></i></div>
+                        <div>
+                            <strong>Community Forum</strong>
+                            <span>Start conversations, reply to peers, and share photos.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-quote">
+                <p>"Amasan gives my long-form essays a calm home where readers actually finish what they start."</p>
+                <span>&mdash; Nadia Okafor, Technology Writer</span>
+            </div>
+        </aside>
+
+        <!-- Right Form Panel -->
+        <main class="auth-panel">
+            <div class="auth-card fade-up">
+                <h2>Welcome back</h2>
+                <p class="auth-subtitle">Enter your credentials to access your Amasan workspace.</p>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" id="email" class="form-control has-icon" required placeholder="you@example.com" autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label for="password" style="margin-bottom: 0;">Password</label>
+                            <a href="forgot-password.html" class="forgot-link">Forgot password?</a>
+                        </div>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="password" class="form-control has-icon has-action" required placeholder="Enter your password" autocomplete="current-password">
+                            <button type="button" class="input-action-btn" id="togglePwBtn" aria-label="Show password">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" style="width: 100%; margin-top: 0.5rem;">
+                        Log In <i class="fas fa-arrow-right"></i>
+                    </button>
+
+                    <div id="msg" class="form-feedback text-center"></div>
+                </form>
+
+                <p class="text-secondary text-center" style="margin-top: 1.5rem; font-size: 0.9rem;">
+                    New to Amasan? <a href="register.html" style="color: var(--accent-light); font-weight: 600;">Create an account</a>
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const pwInput = document.getElementById('password');
+        const togglePwBtn = document.getElementById('togglePwBtn');
+        togglePwBtn.addEventListener('click', () => {
+            const isHidden = pwInput.type === 'password';
+            pwInput.type = isHidden ? 'text' : 'password';
+            togglePwBtn.innerHTML = isHidden ? '<i class="far fa-eye-slash"></i>' : '<i class="far fa-eye"></i>';
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = pwInput.value;
+            const msg = document.getElementById('msg');
+            const submitBtn = document.getElementById('submitBtn');
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+            msg.innerHTML = '';
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('amasan_token', data.token);
+                    localStorage.setItem('amasan_user', JSON.stringify(data.user));
+                    showToast('Welcome back to Amasan!', 'success');
+                    setTimeout(() => { window.location.href = 'dashboard.html'; }, 350);
+                } else {
+                    msg.innerHTML = `<span style="color: var(--rose-text);"><i class="fas fa-circle-exclamation"></i> ${escapeHtml(data.message || 'Invalid credentials')}</span>`;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Log In <i class="fas fa-arrow-right"></i>';
+                }
+            } catch {
+                msg.innerHTML = `<span style="color: var(--rose-text);"><i class="fas fa-plug-circle-xmark"></i> Server unreachable. Ensure backend is running on port 5000.</span>`;
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Log In <i class="fas fa-arrow-right"></i>';
+            }
+        });
+    </script>
+</body>
+</html>

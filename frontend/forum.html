@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Forum — Amasan</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-mark"><i class="fas fa-feather-pointed"></i></span>
+                Ama<span class="accent-dot">san.</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="index.html#feed">Stories</a></li>
+                <li><a href="forum.html" class="active">Forum</a></li>
+                <li><a href="dashboard.html">Write</a></li>
+                <li data-admin-only style="display: none;"><a href="earnings.html">Admin Finance</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+                <div class="auth-buttons">
+                    <button class="btn btn-ghost" id="loginBtn" type="button">Log In</button>
+                    <button class="btn btn-primary" id="registerBtn" type="button">Start Writing</button>
+                </div>
+                <button class="mobile-toggle" type="button" aria-label="Open menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container dashboard-main">
+        <!-- Hero-style Forum Header -->
+        <div class="dashboard-header fade-up">
+            <div>
+                <div class="hero-eyebrow" style="margin-bottom: 0.9rem;">
+                    <span class="pulse-dot"></span>
+                    Community Discussions
+                </div>
+                <h1>Amasan Forum</h1>
+                <p>Ask questions, share ideas, post images, and connect with fellow readers and writers.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" id="toggleComposerBtn">
+                <i class="fas fa-plus"></i> New Post
+            </button>
+        </div>
+
+        <!-- Optional offline preview banner -->
+        <div class="feed-notice" id="forumNotice" style="display: none;">
+            <div>
+                <i class="fas fa-wand-magic-sparkles"></i>
+                Showing preview discussions. Connect the backend API and MySQL database to publish live posts and upload images.
+            </div>
+        </div>
+
+        <!-- New Discussion Composer (with Image Upload Section) -->
+        <section class="panel-card fade-up" id="forumComposerSection" style="display: none;">
+            <div class="composer-header">
+                <div>
+                    <h3>Start a Discussion</h3>
+                    <p class="text-secondary" style="font-size: 0.9rem;">Share a topic, question, or photo with the community.</p>
+                </div>
+                <button type="button" class="modal-close" id="closeComposerBtn" aria-label="Close composer">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="forumPostForm">
+                <div class="studio-row">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="postTitle">Title</label>
+                        <input type="text" id="postTitle" class="form-control" maxlength="200" required placeholder="What would you like to discuss?">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="postCategory">Category</label>
+                        <select id="postCategory" class="form-control">
+                            <option value="General">General</option>
+                            <option value="Writing">Writing &amp; Craft</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Showcase">Showcase</option>
+                            <option value="Feedback">Feedback</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="postContent">Message</label>
+                    <textarea id="postContent" class="form-control forum-textarea" rows="4" required placeholder="Write your thoughts clearly and respectfully..."></textarea>
+                </div>
+
+                <!-- Image Upload Section -->
+                <div class="form-group">
+                    <label>Add Image <span class="text-muted" style="font-weight: 400;">(optional &middot; JPEG, PNG, GIF, WebP up to 5 MB)</span></label>
+                    <div class="image-dropzone" id="forumDropzone" role="button" tabindex="0" aria-label="Upload an image for your forum post">
+                        <input type="file" id="forumImageInput" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+                        <div class="dropzone-placeholder" id="forumDropzonePlaceholder">
+                            <i class="fas fa-cloud-arrow-up"></i>
+                            <strong>Tap or drag an image here</strong>
+                            <span>Add a photo, screenshot, or illustration to your post</span>
+                        </div>
+                        <div class="dropzone-preview" id="forumImagePreview" style="display: none;">
+                            <img id="forumPreviewImg" src="" alt="Selected post image preview">
+                            <div class="dropzone-preview-actions">
+                                <span id="forumImageStatus" class="text-secondary">Ready</span>
+                                <button type="button" class="btn btn-danger-outline btn-sm" id="removeForumImageBtn">
+                                    <i class="fas fa-trash-can"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="editor-actions" style="margin-top: 1.25rem;">
+                    <span class="text-muted" id="composerAuthHint" style="font-size: 0.82rem;"></span>
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitPostBtn">
+                        <i class="fas fa-paper-plane"></i> Publish Post
+                    </button>
+                </div>
+                <div id="postFormMsg" class="form-feedback"></div>
+            </form>
+        </section>
+
+        <!-- Category Filters & Search -->
+        <div class="feed-toolbar">
+            <div class="filter-pills" id="forumCategoryPills" role="tablist" aria-label="Filter discussions">
+                <button class="filter-pill active" type="button" data-category="All">All</button>
+                <button class="filter-pill" type="button" data-category="General">General</button>
+                <button class="filter-pill" type="button" data-category="Writing">Writing</button>
+                <button class="filter-pill" type="button" data-category="Technology">Technology</button>
+                <button class="filter-pill" type="button" data-category="Showcase">Showcase</button>
+                <button class="filter-pill" type="button" data-category="Feedback">Feedback</button>
+            </div>
+
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="search" id="forumSearchInput" placeholder="Search discussions..." aria-label="Search discussions">
+            </div>
+        </div>
+
+        <!-- Forum Posts Feed -->
+        <div class="forum-feed" id="forumFeed">
+            <div class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <h3>Loading discussions...</h3>
+            </div>
+        </div>
+    </main>
+
+    <!-- Thread Detail & Replies Modal -->
+    <div class="modal-backdrop" id="threadModal" aria-hidden="true">
+        <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="threadModalTitle">
+            <div class="modal-header">
+                <div style="min-width: 0;">
+                    <span class="badge badge-accent" id="threadModalCategory" style="margin-bottom: 0.5rem;">General</span>
+                    <h3 id="threadModalTitle" style="word-break: break-word;">Discussion</h3>
+                    <div id="threadModalMeta" class="text-muted" style="font-size: 0.82rem; margin-top: 0.3rem;"></div>
+                </div>
+                <button class="modal-close" type="button" id="closeThreadBtn" aria-label="Close discussion">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div id="threadModalImageWrap" class="forum-modal-image" style="display: none;">
+                <img id="threadModalImage" src="" alt="Attached discussion image">
+            </div>
+
+            <div id="threadModalBody" class="forum-post-body" style="margin-bottom: 1.5rem;"></div>
+
+            <div class="thread-replies-section">
+                <h4 class="thread-replies-heading">Replies (<span id="threadReplyCount">0</span>)</h4>
+                <div id="threadRepliesList" class="comments-list" style="margin-bottom: 1.25rem;"></div>
+
+                <form id="replyForm" class="comment-composer">
+                    <textarea id="replyInput" placeholder="Write a helpful reply..." rows="3" required></textarea>
+                    <div class="comment-composer-footer">
+                        <span class="text-muted" id="replyAuthHint" style="font-size: 0.8rem;"></span>
+                        <button type="submit" class="btn btn-primary btn-sm" id="submitReplyBtn">
+                            <i class="fas fa-reply"></i> Post Reply
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-bottom" style="padding-top: 0; border-top: none;">
+                <a href="index.html" class="logo" style="font-size: 1.15rem;">
+                    <span class="logo-mark" style="width: 26px; height: 26px; font-size: 0.8rem;"><i class="fas fa-feather-pointed"></i></span>
+                    Ama<span class="accent-dot">san.</span>
+                </a>
+                <span>&copy; 2026 Amasan Community Forum.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/forum.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account — Amasan</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-mark"><i class="fas fa-feather-pointed"></i></span>
+                Ama<span class="accent-dot">san.</span>
+            </a>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+                <a href="index.html" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> <span class="hide-xs">Back to Home</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="auth-shell">
+        <!-- Left Brand Showcase -->
+        <aside class="auth-showcase">
+            <div>
+                <div class="badge badge-accent" style="margin-bottom: 1.5rem;">
+                    <i class="fas fa-wand-magic-sparkles"></i> Free to Join
+                </div>
+                <h1>Turn your ideas into lasting stories.</h1>
+                <p>Join readers and writers building a calmer, higher-signal corner of the web.</p>
+
+                <div class="auth-perks">
+                    <div class="auth-perk">
+                        <div class="auth-perk-icon"><i class="fas fa-bookmark"></i></div>
+                        <div>
+                            <strong>Save &amp; React</strong>
+                            <span>Bookmark favorite essays and highlight insightful pieces.</span>
+                        </div>
+                    </div>
+                    <div class="auth-perk">
+                        <div class="auth-perk-icon"><i class="fas fa-comments"></i></div>
+                        <div>
+                            <strong>Join the Discussion</strong>
+                            <span>Contribute thoughtful perspectives with fellow readers.</span>
+                        </div>
+                    </div>
+                    <div class="auth-perk">
+                        <div class="auth-perk-icon"><i class="fas fa-chart-line"></i></div>
+                        <div>
+                            <strong>Grow Your Readership</strong>
+                            <span>Share articles with an audience that values depth.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-quote">
+                <p>"Publishing should reward curiosity and honesty, not whoever shouts the loudest."</p>
+                <span>&mdash; The Amasan Editorial Charter</span>
+            </div>
+        </aside>
+
+        <!-- Right Form Panel -->
+        <main class="auth-panel">
+            <div class="auth-card fade-up">
+                <h2>Join Amasan</h2>
+                <p class="auth-subtitle">Create your account in seconds and start exploring.</p>
+
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" id="username" class="form-control has-icon" required placeholder="e.g. NadiaOkafor" autocomplete="username">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" id="email" class="form-control has-icon" required placeholder="you@example.com" autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="password" class="form-control has-icon has-action" required placeholder="Create a strong password" minlength="6" autocomplete="new-password">
+                            <button type="button" class="input-action-btn" id="togglePwBtn" aria-label="Show password">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength" id="pwStrength" aria-hidden="true">
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                        <div class="password-strength-label" id="pwStrengthLabel">Use at least 6 characters</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" style="width: 100%; margin-top: 0.5rem;">
+                        Create Account <i class="fas fa-arrow-right"></i>
+                    </button>
+
+                    <div id="msg" class="form-feedback text-center"></div>
+                </form>
+
+                <p class="text-secondary text-center" style="margin-top: 1.5rem; font-size: 0.9rem;">
+                    Already have an account? <a href="login.html" style="color: var(--accent-light); font-weight: 600;">Log in</a>
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const pwInput = document.getElementById('password');
+        const togglePwBtn = document.getElementById('togglePwBtn');
+        const bars = document.querySelectorAll('#pwStrength span');
+        const pwLabel = document.getElementById('pwStrengthLabel');
+
+        togglePwBtn.addEventListener('click', () => {
+            const isHidden = pwInput.type === 'password';
+            pwInput.type = isHidden ? 'text' : 'password';
+            togglePwBtn.innerHTML = isHidden ? '<i class="far fa-eye-slash"></i>' : '<i class="far fa-eye"></i>';
+        });
+
+        pwInput.addEventListener('input', () => {
+            const val = pwInput.value;
+            let score = 0;
+            if (val.length >= 6) score++;
+            if (val.length >= 10) score++;
+            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+            if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
+
+            const colors = ['#ef4444', '#f59e0b', '#38bdf8', '#10b981'];
+            const labels = ['Too short', 'Fair', 'Good', 'Strong'];
+            bars.forEach((bar, i) => {
+                bar.style.background = i < score ? colors[Math.max(0, score - 1)] : 'var(--border-color)';
+            });
+            pwLabel.textContent = val ? labels[Math.max(0, score - 1)] : 'Use at least 6 characters';
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = pwInput.value;
+            const msg = document.getElementById('msg');
+            const submitBtn = document.getElementById('submitBtn');
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+            msg.innerHTML = '';
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('amasan_token', data.token);
+                    localStorage.setItem('amasan_user', JSON.stringify(data.user));
+                    showToast('Account created! Welcome to Amasan.', 'success');
+                    setTimeout(() => { window.location.href = 'dashboard.html'; }, 350);
+                } else {
+                    msg.innerHTML = `<span style="color: var(--rose-text);"><i class="fas fa-circle-exclamation"></i> ${escapeHtml(data.message || 'Registration failed')}</span>`;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Create Account <i class="fas fa-arrow-right"></i>';
+                }
+            } catch {
+                msg.innerHTML = `<span style="color: var(--rose-text);"><i class="fas fa-plug-circle-xmark"></i> Server unreachable. Ensure backend is running on port 5000.</span>`;
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Create Account <i class="fas fa-arrow-right"></i>';
+            }
+        });
+    </script>
+</body>
+</html>

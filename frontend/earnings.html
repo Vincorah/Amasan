@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Finance — Amasan</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body data-dashboard-page="true">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-mark"><i class="fas fa-feather-pointed"></i></span>
+                Ama<span class="accent-dot">san.</span>
+            </a>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline btn-sm">Log In</a>
+                </div>
+                <button class="mobile-toggle" type="button" aria-label="Open menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container dashboard-main">
+        <!-- Unified Dashboard Tabs -->
+        <div class="dashboard-tabs">
+            <nav class="dashboard-tab-list" aria-label="Dashboard sections">
+                <a href="dashboard.html" class="dashboard-tab"><i class="fas fa-pen-nib"></i> Write Article</a>
+                <a href="forum.html" class="dashboard-tab"><i class="fas fa-comments"></i> Forum</a>
+                <a href="editor.html" class="dashboard-tab"><i class="fas fa-shield-halved"></i> Editor Queue</a>
+                <a href="earnings.html" class="dashboard-tab active" data-admin-only style="display: none;"><i class="fas fa-vault"></i> Admin Finance</a>
+            </nav>
+            <span class="dashboard-role-chip" id="dashboardRoleChip"><i class="fas fa-lock"></i> Restricted</span>
+        </div>
+
+        <!-- Default Restricted Gate (shown to guests, readers, writers, and editors) -->
+        <section class="panel-card fade-up" id="adminGate" style="text-align: center; padding: 3.5rem 1.5rem;">
+            <div class="gate-icon">
+                <i class="fas fa-user-lock"></i>
+            </div>
+            <h1 style="font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; margin-bottom: 0.65rem;">
+                Administrators Only
+            </h1>
+            <p class="text-secondary" id="adminGateMsg" style="max-width: 480px; margin: 0 auto 1.5rem; line-height: 1.65;">
+                User balances and earnings records are private and strictly visible only to platform administrators.
+            </p>
+            <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+                <a href="index.html" class="btn btn-outline"><i class="fas fa-house"></i> Return Home</a>
+                <a href="login.html" class="btn btn-primary" id="adminLoginBtn"><i class="fas fa-right-to-bracket"></i> Admin Log In</a>
+            </div>
+        </section>
+
+        <!-- Admin-Only Content (hidden by default; revealed only after server verifies admin role) -->
+        <div id="adminFinanceContent" style="display: none;">
+            <div class="dashboard-header">
+                <div>
+                    <h1>Admin Finance Console</h1>
+                    <p>Confidential overview of all user earnings, available balances, and payouts.</p>
+                </div>
+                <span class="payout-badge">
+                    <i class="fas fa-shield-halved"></i> Admin Only &middot; Confidential
+                </span>
+            </div>
+
+            <!-- KPI Stats Grid -->
+            <div class="stats-grid fade-up">
+                <div class="stat-card featured-stat">
+                    <div class="stat-card-top">
+                        <h4>Available Balances</h4>
+                        <span class="stat-icon" style="background: var(--accent-soft); color: var(--accent-light);">
+                            <i class="fas fa-wallet"></i>
+                        </span>
+                    </div>
+                    <div class="amount accent" id="availableBalance">$0.00</div>
+                    <div class="stat-hint">Across all users</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-top">
+                        <h4>Total Earned</h4>
+                        <span class="stat-icon" style="background: var(--sky-soft); color: var(--sky);">
+                            <i class="fas fa-chart-line"></i>
+                        </span>
+                    </div>
+                    <div class="amount" id="totalEarned">$0.00</div>
+                    <div class="stat-hint">Lifetime recorded earnings</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-top">
+                        <h4>Pending Payouts</h4>
+                        <span class="stat-icon" style="background: var(--amber-soft); color: var(--amber-text);">
+                            <i class="fas fa-hourglass-half"></i>
+                        </span>
+                    </div>
+                    <div class="amount amber" id="pendingWithdrawal">$0.00</div>
+                    <div class="stat-hint">Awaiting approval</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-top">
+                        <h4>Total Withdrawn</h4>
+                        <span class="stat-icon" style="background: var(--bg-subtle); color: var(--text-secondary);">
+                            <i class="fas fa-building-columns"></i>
+                        </span>
+                    </div>
+                    <div class="amount" id="totalWithdrawn">$0.00</div>
+                    <div class="stat-hint">Approved transfers</div>
+                </div>
+            </div>
+
+            <!-- Record Earning Panel -->
+            <section class="panel-card fade-up">
+                <h3>Record User Earning</h3>
+                <p class="text-secondary" style="font-size: 0.92rem; margin-bottom: 1.25rem;">
+                    Add an earnings credit to a user's private balance. Only admins can see this record.
+                </p>
+
+                <form id="recordEarningForm" class="admin-earning-grid">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="earningUserSelect">User</label>
+                        <select id="earningUserSelect" class="form-control" required>
+                            <option value="">Select user...</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="earningAmount">Amount (USD)</label>
+                        <input type="number" id="earningAmount" class="form-control" min="0.01" step="0.01" placeholder="25.00" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="earningMonth">Month</label>
+                        <input type="month" id="earningMonth" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="earningStatus">Status</label>
+                        <select id="earningStatus" class="form-control">
+                            <option value="cleared">Cleared</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="recordEarningBtn" style="align-self: end; height: 46px;">
+                        <i class="fas fa-plus"></i> Record
+                    </button>
+                </form>
+                <div id="recordEarningMsg" class="form-feedback"></div>
+            </section>
+
+            <!-- History & Balances Table -->
+            <section class="fade-up">
+                <div class="section-header-flex">
+                    <h2 style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 800;">Confidential Ledger</h2>
+                    <div class="sub-tabs" style="margin-bottom: 0;">
+                        <button type="button" class="sub-tab active" data-history-tab="users">User Balances</button>
+                        <button type="button" class="sub-tab" data-history-tab="earnings">Earnings</button>
+                        <button type="button" class="sub-tab" data-history-tab="withdrawals">Withdrawals</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-scroll">
+                        <table>
+                            <thead id="historyHead"></thead>
+                            <tbody id="historyBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/earnings.js"></script>
+</body>
+</html>
